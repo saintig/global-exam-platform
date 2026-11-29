@@ -1628,6 +1628,150 @@
         transition-duration: .01ms !important;
       }
     }
+
+    /* EXAMINATION SHOWCASE: 12 COMPACT CATEGORY TILES */
+
+    .exam-showcase .exam-grid {
+      grid-template-columns: repeat(6,minmax(0,1fr));
+      gap: 12px;
+    }
+
+    .exam-showcase .exam-tile {
+      min-height: 118px;
+      gap: 7px;
+      padding: 12px 6px;
+      border-bottom-width: 3px;
+      border-radius: 11px;
+    }
+
+    .exam-showcase .exam-logo {
+      width: 58px;
+      height: 44px;
+      font-size: 15px;
+      border-radius: 9px;
+      letter-spacing: .2px;
+    }
+
+    .exam-showcase .exam-logo.sm {
+      font-size: 12.5px;
+    }
+
+    .exam-showcase .exam-logo.stack {
+      flex-direction: column;
+      gap: 3px;
+      line-height: 1;
+    }
+
+    .exam-showcase .exam-logo.stack b {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .exam-showcase .exam-logo.stack i {
+      font-size: 8.5px;
+      font-style: normal;
+      letter-spacing: 1.2px;
+    }
+
+    .exam-showcase .exam-logo.waec,
+    .exam-showcase .exam-logo.neco,
+    .exam-showcase .exam-logo.jamb {
+      border-bottom-width: 3px;
+    }
+
+    .exam-showcase .exam-tile strong {
+      font-size: 13px;
+      letter-spacing: .3px;
+    }
+
+    .exam-showcase .exam-tile small {
+      font-size: 10px;
+      line-height: 1.35;
+    }
+
+    .exam-logo.olevel { color: #6d3a9c; border-bottom: 3px solid #e3a72e; }
+    .exam-logo.igcse  { color: #0f766e; border-bottom: 3px solid #d44b36; }
+    .exam-logo.sat    { color: #1b5eab; border-bottom: 3px solid #e3a72e; }
+    .exam-logo.act    { color: #b45309; border-bottom: 3px solid #174d9b; }
+    .exam-logo.ib     { color: #1d4e89; border-bottom: 3px solid #17844d; }
+    .exam-logo.ap     { color: #b91c1c; border-bottom: 3px solid #174d9b; }
+    .exam-logo.alevel { color: #8a5a00; border-bottom: 3px solid #6d3a9c; }
+
+    @media (max-width: 900px) {
+      .exam-showcase .exam-grid {
+        grid-template-columns: repeat(4,minmax(0,1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .exam-showcase .exam-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        gap: 9px;
+      }
+
+      .exam-showcase .exam-tile {
+        min-height: 104px;
+        padding: 10px 4px;
+        gap: 6px;
+      }
+
+      .exam-showcase .exam-logo {
+        width: 52px;
+        height: 40px;
+        font-size: 14px;
+      }
+
+      .exam-showcase .exam-logo.sm {
+        font-size: 11.5px;
+      }
+
+      .exam-showcase .exam-logo.stack b {
+        font-size: 17px;
+      }
+
+      .exam-showcase .exam-tile strong {
+        font-size: 12px;
+      }
+
+      .exam-showcase .exam-tile small {
+        font-size: 9.5px;
+      }
+    }
+
+    @media (max-width: 330px) {
+      .exam-showcase .exam-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+      }
+    }
+
+    /* EXPLORE HOW IT WORKS BUTTON */
+
+    .btn-how {
+      gap: 10px;
+      background: rgba(255,255,255,.14);
+      color: var(--white);
+      border: 2px solid rgba(255,255,255,.85);
+    }
+
+    .btn-how:hover,
+    .btn-how:focus-visible {
+      background: var(--white);
+      color: var(--navy);
+    }
+
+    .btn-how-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      padding-left: 2px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--navy);
+      font-size: 11px;
+    }
   </style>
 </head>
 
@@ -1776,6 +1920,10 @@
           <a class="school-account-link" href="pricing-subscription.html">
             ₦ View Pricing &amp; Subscription
           </a>
+          <a class="btn btn-how btn-big" href="how-it-works.html">
+            <span class="btn-how-icon" aria-hidden="true">▶</span>
+            Explore How It Works
+          </a>
         </div>
 
       </div>
@@ -1923,21 +2071,57 @@
           </a>
 
           <a href="student-login.html" class="exam-tile" aria-label="IELTS student account">
-            <div class="exam-logo ielts" aria-hidden="true">IELTS</div>
+            <div class="exam-logo ielts sm" aria-hidden="true">IELTS</div>
             <strong>IELTS</strong>
             <small>English Language Practice</small>
           </a>
 
           <a href="student-login.html" class="exam-tile" aria-label="TOEFL student account">
-            <div class="exam-logo toefl" aria-hidden="true">TOEFL</div>
+            <div class="exam-logo toefl sm" aria-hidden="true">TOEFL</div>
             <strong>TOEFL</strong>
             <small>English Language Practice</small>
           </a>
 
-          <a href="student-login.html" class="exam-tile" aria-label="GCE student account">
-            <div class="exam-logo gce" aria-hidden="true">GCE</div>
-            <strong>GCE</strong>
-            <small>General Certificate of Education</small>
+          <a href="student-login.html" class="exam-tile" aria-label="O Levels student account">
+            <div class="exam-logo olevel stack" aria-hidden="true"><b>O</b><i>LEVEL</i></div>
+            <strong>O LEVELS</strong>
+            <small>Ordinary Level</small>
+          </a>
+
+          <a href="student-login.html" class="exam-tile" aria-label="IGCSE student account">
+            <div class="exam-logo igcse sm" aria-hidden="true">IGCSE</div>
+            <strong>IGCSE</strong>
+            <small>International GCSE</small>
+          </a>
+
+          <a href="student-login.html" class="exam-tile" aria-label="SAT student account">
+            <div class="exam-logo sat" aria-hidden="true">SAT</div>
+            <strong>SAT</strong>
+            <small>College Admission Test</small>
+          </a>
+
+          <a href="student-login.html" class="exam-tile" aria-label="ACT student account">
+            <div class="exam-logo act" aria-hidden="true">ACT</div>
+            <strong>ACT</strong>
+            <small>College Readiness Test</small>
+          </a>
+
+          <a href="student-login.html" class="exam-tile" aria-label="IB student account">
+            <div class="exam-logo ib" aria-hidden="true">IB</div>
+            <strong>IB</strong>
+            <small>International Baccalaureate</small>
+          </a>
+
+          <a href="student-login.html" class="exam-tile" aria-label="AP student account">
+            <div class="exam-logo ap" aria-hidden="true">AP</div>
+            <strong>AP</strong>
+            <small>Advanced Placement</small>
+          </a>
+
+          <a href="student-login.html" class="exam-tile" aria-label="A Level student account">
+            <div class="exam-logo alevel stack" aria-hidden="true"><b>A</b><i>LEVEL</i></div>
+            <strong>A LEVEL</strong>
+            <small>Advanced Level</small>
           </a>
 
         </div>
