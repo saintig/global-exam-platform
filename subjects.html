@@ -269,18 +269,49 @@ $("saveBtn").addEventListener("click",async()=>{
   if(!cid||!lid||!name){say("formMsg","Choose the country and level, and type the subject.","err");return}
   busy=true;$("saveBtn").disabled=true;
   try{
+    /* When editing, this is the subject record being changed. */
+    const old=editId!==null?links.find(a=>String(a.id)===String(editId)):null;
     let subject=subjects.find(s=>String(s.name).trim().toLowerCase()===name.toLowerCase());
+
+    /* RENAME IN PLACE: if the subject belongs only to this education level, change its name
+       and keep the same subject. Every examination stays attached to it. */
+    if(old&&!subject){
+      const cur=subjectOf(old.subject_id);
+      const usedElsewhere=links.some(a=>String(a.subject_id)===String(old.subject_id)&&String(a.id)!==String(old.id));
+      if(cur&&!usedElsewhere){
+        const {error}=await supabase.from("subjects").update({name}).eq("id",cur.id);
+        if(error)throw error;
+        subject=cur;
+      }
+    }
     if(!subject){
       const {data,error}=await supabase.from("subjects").insert({name,is_active:true}).select().single();
       if(error)throw error;subject=data;
     }
     if(links.some(a=>String(a.education_level_id)===String(lid)&&String(a.subject_id)===String(subject.id)&&String(a.id)!==String(editId)))
       throw new Error("This subject is already added to that education level.");
-    const r=editId!==null?await supabase.from("education_level_subjects").update({education_level_id:lid,subject_id:subject.id}).eq("id",editId)
-                         :await supabase.from("education_level_subjects").insert({education_level_id:lid,subject_id:subject.id,is_active:true});
-    if(r.error)throw r.error;
+
+    if(old){
+      /* The subject or level changed: move this level's examinations together with it,
+         so nothing under it loses its link. */
+      const sameSubject=String(subject.id)===String(old.subject_id),sameLevel=String(lid)===String(old.education_level_id);
+      if(!sameSubject||!sameLevel){
+        const r=await supabase.from("education_level_subjects").update({education_level_id:lid,subject_id:subject.id}).eq("id",editId);
+        if(r.error)throw r.error;
+        const m=await supabase.from("examinations").update({education_level_id:lid,subject_id:subject.id})
+          .eq("education_level_id",old.education_level_id).eq("subject_id",old.subject_id).is("school_account_id",null).select("id");
+        if(m.error){
+          /* put the link back so nothing is left half-changed */
+          await supabase.from("education_level_subjects").update({education_level_id:old.education_level_id,subject_id:old.subject_id}).eq("id",editId);
+          throw new Error("The examinations could not be moved with the subject, so nothing was changed. "+m.error.message);
+        }
+      }
+    }else{
+      const r=await supabase.from("education_level_subjects").insert({education_level_id:lid,subject_id:subject.id,is_active:true});
+      if(r.error)throw r.error;
+    }
     const edited=editId!==null;resetForm();
-    say("formMsg",edited?"Subject updated.":"Subject added.","ok");
+    say("formMsg",edited?"Subject updated. Its examinations stay attached.":"Subject added.","ok");
     await loadAll();render();
   }catch(e){say("formMsg","Could not save: "+e.message,"err")}
   finally{busy=false;$("saveBtn").disabled=false}
