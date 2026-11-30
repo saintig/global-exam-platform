@@ -446,19 +446,27 @@ async function expiryNotice(){
     $("expiryBox").innerHTML=`<div class="banner"><b>Your records are in Archive.</b> ${free?"Your package ended and on "+d+" your "+c+" were moved to Archive. Subscribe again to restore them. ":"Open Archive Management to restore your "+c+". "}Student and class results can still be viewed and printed. <a href="school-subscription-plans.html">Subscription plans</a> · <a href="school-archive-management.html">Archive Management</a></div>`;
   }catch(e){console.error(e)}
 }
-
-/* ---------- access guard ---------- */
-let ended=false;
-function signedOut(){
+ 
+/* ---------- a different account was signed in on this browser ---------- */
+function wrongAccount(){
   if(ended)return;ended=true;
   const b=document.createElement("div");
   b.style.cssText="position:fixed;inset:0;z-index:99999;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px";
-  b.innerHTML='<div style="background:#fff;color:#263449;max-width:420px;border-radius:12px;padding:24px;text-align:center;font:17px/1.5 Arial,sans-serif"><b style="font-size:20px">You have been signed out</b><p style="margin:10px 0 0">Your session has ended or your account has been suspended. Please contact the administrator if you think this is a mistake.</p></div>';
-  document.body.appendChild(b);setTimeout(()=>location.replace(LOGIN+"?mode=login"),4000);
+  b.innerHTML='<div style="background:#fff;color:#263449;max-width:420px;border-radius:12px;padding:24px;text-align:center;font:17px/1.5 Arial,sans-serif"><b style="font-size:20px">Please sign in again</b><p style="margin:10px 0 0">A different account was signed in on this browser, so this session has been closed. You are being taken to the sign-in page.</p></div>';
+  document.body.appendChild(b);setTimeout(()=>location.replace(LOGIN+"?mode=login"),2500);
 }
+
+/* ---------- access guard ---------- */
+
 async function guard(){
   if(ended||document.visibilityState==="hidden")return;
   const {data}=await sb.auth.getSession();if(!data||!data.session)return;
+  if(user&&data.session.user.id!==user.id){
+    const {data:me,error:meErr}=await sb.from("school_accounts").select("id").eq("user_id",data.session.user.id).maybeSingle();
+    if(meErr)return;
+    if(!me){try{await sb.auth.signOut({scope:"local"})}catch(e){}wrongAccount();return}
+    location.reload();return;
+  }
   const {data:st}=await sb.rpc("my_access_status");
   let stop=!!(st&&st.blocked);
   if(!stop){const {error}=await sb.auth.getUser();stop=!!(error&&(error.status===401||error.status===403))}
@@ -477,7 +485,7 @@ async function init(){
   user=s.session.user;
   const {data:a,error:ae}=await sb.from("school_accounts").select("id,account_name,account_type,status").eq("user_id",user.id).maybeSingle();
   if(ae){showError("Unable to load your account: "+ae.message);return}
-  if(!a){showError("No Teacher/School account is linked to this login. Please contact the administrator.");return}
+  if(!a){try{await sb.auth.signOut({scope:"local"})}catch(e){}wrongAccount();return}
   if(a.status!=="active"){await sb.auth.signOut();location.replace(LOGIN);return}
   acc=a;
   const name=a.account_name||"Teacher/School";
