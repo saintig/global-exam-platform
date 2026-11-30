@@ -1,4 +1,4 @@
-
+import { startGuard } from "./account-guard.js";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 // SAINTIG EXAMS — Supabase Authentication
@@ -159,3 +159,4 @@ export async function requestPasswordReset(email) {
   setInterval(check, 15000);
   document.addEventListener("visibilitychange", check);
 })();
+startGuard(supabase);
