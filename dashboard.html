@@ -1367,6 +1367,12 @@ let subscription = { state:"loading", expiresAt:null };
 
 let isSigningOut = false;
 
+/* True when the page is opened on the "Take an Exam" section, for example
+   when the student presses Back from a page opened from the country list. */
+const openedOnExams =
+  location.hash === "#exams" &&
+  !/[?&](reference|upgrade|pay)=/.test(location.search);
+
 $("currentYear").textContent = new Date().getFullYear();
 
 /* =========================================
@@ -2987,6 +2993,25 @@ $("refreshEducationOptions").addEventListener(
   }
 );
 
+/* Remember which country the student opened, so Back can return to it. */
+
+$("countryList").addEventListener("click",event => {
+
+  const link = event.target.closest("a.level-link");
+
+  if (!link) return;
+
+  try {
+
+    const id = new URL(link.href,location.href)
+      .searchParams.get("country_id");
+
+    if (id) sessionStorage.setItem("saintig_open_country",id);
+
+  } catch(error) {}
+
+});
+
 /* =========================================
    LIVE EDUCATION UPDATES
 ========================================= */
@@ -3994,7 +4019,7 @@ function openUpgradeFromLink() {
 
   const params = new URLSearchParams(location.search);
 
-  if (params.get("upgrade") !== "1" || params.get("reference")) return;
+  if ((params.get("upgrade") !== "1" && params.get("pay") !== "premium") || params.get("reference")) return;
 
   history.replaceState({section:"home"},"",location.pathname);
 
@@ -4013,6 +4038,44 @@ function openUpgradeFromLink() {
     );
 
   }
+
+}
+
+/* When the student comes back (for example with the Back button) from a page
+   opened from the country list, show that list again with the country
+   they had opened. */
+
+function restoreExamsView() {
+
+  if (!openedOnExams) return;
+
+  openSection("exams");
+
+  let countryId = "";
+
+  try {
+
+    countryId = sessionStorage.getItem("saintig_open_country") || "";
+
+    sessionStorage.removeItem("saintig_open_country");
+
+  } catch(error) {}
+
+  if (!countryId) return;
+
+  const body = $("country-body-" + countryId);
+
+  if (!body) return;
+
+  body.classList.add("open");
+
+  const toggle = document.querySelector(
+    '[data-country-toggle="' + countryId + '"]'
+  );
+
+  if (toggle) toggle.setAttribute("aria-expanded","true");
+
+  body.parentElement.scrollIntoView();
 
 }
 
@@ -4149,6 +4212,10 @@ async function initializeDashboard() {
     /* If the student came from an "Upgrade to Premium" button, open the payment window. */
 
     openUpgradeFromLink();
+
+    /* If the student came back to the country list, show it again. */
+
+    restoreExamsView();
 
   } catch(error) {
 
